@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Startup App Prompt Builder | Intro Business Prototype Generator</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono for prompt preview -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Smooth subtle scrollbars and transitions */
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .placeholder-badge {
+      background-color: #fef3c7;
+      color: #92400e;
+      border: 1px dashed #f59e0b;
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.92em;
+      display: inline-block;
+      transition: all 0.2s ease;
+    }
+    .filled-value {
+      color: #3730a3;
+      background-color: #eef2ff;
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- Top Navigation / Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <!-- Title & Subtitle -->
+      <div class="flex items-start sm:items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm mt-0.5 sm:mt-0">
+          <!-- Rocket / Prototype Icon -->
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.59 14.37a6 6 0 01-5.84 7.38v-4.8m5.84-2.58a14.98 14.98 0 006.16-12.12A14.98 14.98 0 009.631 8.41m5.96 5.96a14.926 14.926 0 01-5.841 2.58m-.119-8.54a6 6 0 00-7.381 5.84h4.8m2.581-5.84a14.927 14.927 0 00-2.58 5.84m2.699 2.7c-.103.021-.207.041-.311.06a15.09 15.09 0 01-2.448-2.448 14.9 14.9 0 01.06-.312m-2.24 2.39a4.493 4.493 0 00-1.757 4.306 4.493 4.493 0 004.306-1.758M16.5 9a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">Startup App Prompt Builder</h1>
+            <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">Intro to Business Edition</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Fill in your business idea to generate a ready-to-use Gemini prompt for your live prototype.</p>
+        </div>
+      </div>
+
+      <!-- Preset Sample Ideas & Clear Action -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="relative inline-block" id="presetDropdownWrapper">
+          <button type="button" id="presetMenuBtn" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-medium rounded-xl bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
+            </svg>
+            Load Sample Idea
+            <svg class="w-3.5 h-3.5 opacity-75" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+            </svg>
+          </button>
+
+          <!-- Dropdown Menu -->
+          <div id="presetDropdown" class="hidden absolute left-0 md:left-auto md:right-0 mt-2 w-64 rounded-xl bg-white shadow-lg border border-slate-200 py-1.5 z-40">
+            <div class="px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Try a Startup Example</div>
+            <button type="button" data-preset="schedule" class="preset-option w-full text-left px-3.5 py-2.5 text-sm hover:bg-slate-50 transition flex flex-col">
+              <span class="font-semibold text-slate-800">🗓️ Blue or Gold</span>
+              <span class="text-xs text-slate-500">School A/B day schedule & class tracker</span>
+            </button>
+            <button type="button" data-preset="coffee" class="preset-option w-full text-left px-3.5 py-2.5 text-sm hover:bg-slate-50 transition flex flex-col border-t border-slate-100">
+              <span class="font-semibold text-slate-800">☕ StudyBrew Campus</span>
+              <span class="text-xs text-slate-500">Campus coffee & study-spot finder</span>
+            </button>
+            <button type="button" data-preset="pets" class="preset-option w-full text-left px-3.5 py-2.5 text-sm hover:bg-slate-50 transition flex flex-col border-t border-slate-100">
+              <span class="font-semibold text-slate-800">🐾 PawPals Local</span>
+              <span class="text-xs text-slate-500">Trusted neighborhood pet-sitting marketplace</span>
+            </button>
+          </div>
+        </div>
+
+        <button type="button" id="clearFormBtn" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-medium rounded-xl bg-white text-slate-600 hover:bg-slate-100 hover:text-slate-900 border border-slate-200 transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+          </svg>
+          Clear Form
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Two-Column Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+
+      <!-- LEFT COLUMN: Business Idea Form (7 cols on lg) -->
+      <section class="lg:col-span-7 space-y-6">
+        
+        <!-- Card 1: Core Business Concept -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 sm:p-6 space-y-5">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3.5">
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-700 font-bold text-xs flex items-center justify-center">1</span>
+              <h2 class="text-base font-bold text-slate-900">Your Business Concept</h2>
+            </div>
+            <span class="text-xs text-slate-400">Plain English • No coding terms needed</span>
+          </div>
+
+          <!-- Business / App Name -->
+          <div>
+            <label for="appName" class="block text-sm font-semibold text-slate-700 mb-1.5">
+              Business / App Name
+            </label>
+            <input type="text" id="appName" placeholder="e.g., Blue or Gold or StudyBrew Campus"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition" />
+          </div>
+
+          <!-- Single Natural Description Box -->
+          <div>
+            <label for="appDescription" class="block text-sm font-semibold text-slate-700 mb-1.5">
+              What It Does & Who It's For
+            </label>
+            <textarea id="appDescription" rows="5" placeholder="Describe your idea naturally in 2–4 sentences. For example: This app is for high school students to check whether today is a Blue or Gold schedule day. It shows today's date, highlights the screen blue or gold based on the day, and lets students swipe forward or backward to check upcoming dates."
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-3 text-sm text-slate-900 placeholder:text-slate-400 leading-relaxed focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"></textarea>
+            <div class="mt-2 flex items-start gap-2 text-xs text-slate-500 bg-slate-50 rounded-xl p-2.5 border border-slate-200/70">
+              <svg class="w-4 h-4 text-indigo-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 18v-5.25m0 0a6.01 6.01 0 001.5-.189m-1.5.189a6.01 6.01 0 01-1.5-.189m3.75 7.478a12.06 12.06 0 01-4.5 0m3.75 2.383a14.406 14.406 0 01-3 0M14.25 18v-.192c0-.983.658-1.823 1.508-2.316a7.5 7.5 0 10-7.517 0c.85.493 1.509 1.333 1.509 2.316V18" />
+              </svg>
+              <span><strong class="text-slate-700">Tip:</strong> Write in normal, complete sentences! Mention <strong>who uses the app</strong>, <strong>what problem it solves</strong>, and <strong>what actions they can click or test</strong> during your demo.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2: Look, Feel & Brand Vibe -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 sm:p-6 space-y-5">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3.5">
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-700 font-bold text-xs flex items-center justify-center">2</span>
+              <h2 class="text-base font-bold text-slate-900">Look, Feel & Brand Vibe</h2>
+            </div>
+            <span class="text-xs text-slate-400">Shapes how Gemini designs the UI</span>
+          </div>
+
+          <!-- Familiar App Inspiration -->
+          <div>
+            <label for="appInspiration" class="block text-sm font-semibold text-slate-700 mb-1.5">
+              Familiar App Inspiration <span class="font-normal text-slate-400">(Which well-known app feels similar?)</span>
+            </label>
+            <input type="text" id="appInspiration" placeholder="e.g., Airbnb, Spotify, or Instagram"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition" />
+            <div class="flex flex-wrap gap-1.5 mt-2">
+              <button type="button" data-target="appInspiration" data-val="Airbnb" class="chip-btn px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-100 text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 border border-transparent hover:border-indigo-200 transition cursor-pointer">Airbnb</button>
+              <button type="button" data-target="appInspiration" data-val="Spotify" class="chip-btn px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-100 text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 border border-transparent hover:border-indigo-200 transition cursor-pointer">Spotify</button>
+              <button type="button" data-target="appInspiration" data-val="Uber" class="chip-btn px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-100 text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 border border-transparent hover:border-indigo-200 transition cursor-pointer">Uber</button>
+              <button type="button" data-target="appInspiration" data-val="Duolingo" class="chip-btn px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-100 text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 border border-transparent hover:border-indigo-200 transition cursor-pointer">Duolingo</button>
+              <button type="button" data-target="appInspiration" data-val="Instagram" class="chip-btn px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-100 text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 border border-transparent hover:border-indigo-200 transition cursor-pointer">Instagram</button>
+              <button type="button" data-target="appInspiration" data-val="Notion" class="chip-btn px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-100 text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 border border-transparent hover:border-indigo-200 transition cursor-pointer">Notion</button>
+            </div>
+          </div>
+
+          <!-- Brand Vibe / Personality -->
+          <div>
+            <label for="brandVibe" class="block text-sm font-semibold text-slate-700 mb-1.5">
+              Brand Vibe & Personality
+            </label>
+            <input type="text" id="brandVibe" placeholder="e.g., clean & minimal"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition" />
+            <div class="flex flex-wrap gap-1.5 mt-2">
+              <button type="button" data-target="brandVibe" data-val="clean & minimal" class="chip-btn px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-100 text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 border border-transparent hover:border-indigo-200 transition cursor-pointer">Clean & Minimal</button>
+              <button type="button" data-target="brandVibe" data-val="bold & energetic" class="chip-btn px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-100 text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 border border-transparent hover:border-indigo-200 transition cursor-pointer">Bold & Energetic</button>
+              <button type="button" data-target="brandVibe" data-val="warm & eco-friendly" class="chip-btn px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-100 text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 border border-transparent hover:border-indigo-200 transition cursor-pointer">Warm & Eco-Friendly</button>
+              <button type="button" data-target="brandVibe" data-val="sleek dark mode" class="chip-btn px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-100 text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 border border-transparent hover:border-indigo-200 transition cursor-pointer">Sleek Dark Mode</button>
+              <button type="button" data-target="brandVibe" data-val="luxury & modern" class="chip-btn px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-100 text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 border border-transparent hover:border-indigo-200 transition cursor-pointer">Luxury & Modern</button>
+            </div>
+          </div>
+
+          <!-- Primary Accent Color -->
+          <div>
+            <label for="accentColor" class="block text-sm font-semibold text-slate-700 mb-1.5">
+              Primary Accent Color
+            </label>
+            <!-- Color Swatches -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-2.5" id="colorSwatches">
+              <button type="button" data-color="Royal Blue" class="swatch-btn flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-200 hover:border-indigo-400 bg-white text-xs font-medium text-slate-700 transition cursor-pointer">
+                <span class="w-4 h-4 rounded-full bg-blue-600 shrink-0 shadow-inner"></span>
+                Royal Blue
+              </button>
+              <button type="button" data-color="Emerald Green" class="swatch-btn flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-200 hover:border-indigo-400 bg-white text-xs font-medium text-slate-700 transition cursor-pointer">
+                <span class="w-4 h-4 rounded-full bg-emerald-500 shrink-0 shadow-inner"></span>
+                Emerald Green
+              </button>
+              <button type="button" data-color="Sunset Coral" class="swatch-btn flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-200 hover:border-indigo-400 bg-white text-xs font-medium text-slate-700 transition cursor-pointer">
+                <span class="w-4 h-4 rounded-full bg-rose-500 shrink-0 shadow-inner"></span>
+                Sunset Coral
+              </button>
+              <button type="button" data-color="Indigo Purple" class="swatch-btn flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-200 hover:border-indigo-400 bg-white text-xs font-medium text-slate-700 transition cursor-pointer">
+                <span class="w-4 h-4 rounded-full bg-indigo-600 shrink-0 shadow-inner"></span>
+                Indigo Purple
+              </button>
+              <button type="button" data-color="Amber Gold" class="swatch-btn flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-200 hover:border-indigo-400 bg-white text-xs font-medium text-slate-700 transition cursor-pointer">
+                <span class="w-4 h-4 rounded-full bg-amber-500 shrink-0 shadow-inner"></span>
+                Amber Gold
+              </button>
+              <button type="button" data-color="Slate Black" class="swatch-btn flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-200 hover:border-indigo-400 bg-white text-xs font-medium text-slate-700 transition cursor-pointer">
+                <span class="w-4 h-4 rounded-full bg-slate-900 shrink-0 shadow-inner"></span>
+                Slate Black
+              </button>
+            </div>
+            <input type="text" id="accentColor" placeholder="Or type any custom color name (e.g., Sage Green, Navy Blue)"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition" />
+          </div>
+        </div>
+
+        <!-- Card 3: Additional Context & Specific Features (Optional) -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3.5">
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center">3</span>
+              <h2 class="text-base font-bold text-slate-900">Additional Context & Specific Features <span class="text-xs font-normal text-slate-400">(Optional)</span></h2>
+            </div>
+          </div>
+
+          <div>
+            <label for="additionalContext" class="block text-sm font-semibold text-slate-700 mb-1.5">
+              Extra Details, Business Model, or Special Rules
+            </label>
+            <textarea id="additionalContext" rows="3" placeholder="e.g., Include a pricing page showing a $9.99/month student plan, or make sure non-attendance days show up in grey."
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 leading-relaxed focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"></textarea>
+            <!-- Quick-Append Suggestion Chips -->
+            <div class="flex flex-wrap gap-1.5 mt-2">
+              <button type="button" data-append="Include a clean pricing and membership tiers screen." class="append-chip-btn px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-100 text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 border border-transparent hover:border-indigo-200 transition cursor-pointer">+ Pricing / membership tiers</button>
+              <button type="button" data-append="Include an interactive booking calendar to pick dates and times." class="append-chip-btn px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-100 text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 border border-transparent hover:border-indigo-200 transition cursor-pointer">+ Booking calendar</button>
+              <button type="button" data-append="Include a working shopping cart and checkout confirmation screen." class="append-chip-btn px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-100 text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 border border-transparent hover:border-indigo-200 transition cursor-pointer">+ Shopping cart & checkout</button>
+              <button type="button" data-append="Show verified customer reviews and star ratings on listings." class="append-chip-btn px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-100 text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 border border-transparent hover:border-indigo-200 transition cursor-pointer">+ Customer reviews</button>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- RIGHT COLUMN: Live Prompt Output & Classroom Guide (5 cols on lg) -->
+      <aside class="lg:col-span-5 lg:sticky lg:top-24 space-y-5">
+
+        <!-- Live Prompt Card -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <!-- Card Header + Prompt Length Toggle -->
+          <div class="bg-slate-900 text-white px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              <h2 class="text-sm font-bold tracking-wide uppercase text-slate-100">Your Gemini Prompt</h2>
+            </div>
+
+            <!-- Concise vs Detailed Toggle Pill -->
+            <div class="inline-flex rounded-xl bg-slate-800 p-1 border border-slate-700 self-start sm:self-auto" role="group" aria-label="Prompt detail level">
+              <button type="button" id="modeConciseBtn" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-indigo-600 text-white shadow-sm transition cursor-pointer">
+                Concise (Quick)
+              </button>
+              <button type="button" id="modeDetailedBtn" class="px-2.5 py-1 text-xs font-semibold rounded-lg text-slate-300 hover:text-white transition cursor-pointer">
+                Pitch-Ready (+Details)
+              </button>
+            </div>
+          </div>
+
+          <!-- Status Bar -->
+          <div class="px-5 py-2.5 bg-slate-50 border-b border-slate-200/80 flex items-center justify-between text-xs">
+            <span id="completionStatus" class="font-medium text-amber-700 flex items-center gap-1.5">
+              <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+              </svg>
+              Fill in the yellow placeholders on the left
+            </span>
+            <span id="wordCount" class="text-slate-400 font-mono">0 words</span>
+          </div>
+
+          <!-- Formatted Prompt Display -->
+          <div class="p-5">
+            <div id="promptPreviewBox" class="bg-slate-50/70 rounded-xl border border-slate-200 p-4 text-sm sm:text-[15px] leading-relaxed text-slate-800 select-all min-h-[175px]">
+              <!-- Dynamically rendered prompt goes here -->
+            </div>
+
+            <!-- Toast / Confirmation Banner (Hidden until triggered) -->
+            <div id="actionToast" class="hidden mt-3.5 rounded-xl bg-emerald-50 border border-emerald-200 px-3.5 py-2.5 text-xs sm:text-[13px] text-emerald-900 flex items-start gap-2.5 transition-all">
+              <svg class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <span id="actionToastText" class="leading-snug font-medium"></span>
+            </div>
+
+            <!-- Primary & Secondary Action Buttons -->
+            <div class="mt-4 flex flex-col sm:flex-row gap-2.5">
+              <!-- Primary CTA: Copy Prompt -->
+              <button type="button" id="copyPromptBtn"
+                class="flex-1 py-3.5 px-5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-semibold text-sm shadow-md shadow-indigo-600/20 flex items-center justify-center gap-2 transition cursor-pointer">
+                <svg id="copyIcon" class="w-4 h-4 text-white shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184" />
+                </svg>
+                <span id="copyBtnText">Copy Prompt</span>
+              </button>
+
+              <!-- Secondary Outline CTA: Open Gemini -->
+              <a id="openGeminiBtn" href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer"
+                class="sm:w-auto py-3.5 px-4 rounded-xl bg-white hover:bg-slate-50 active:scale-[0.99] text-slate-700 hover:text-indigo-700 border border-slate-300 hover:border-indigo-300 font-semibold text-sm flex items-center justify-center gap-1.5 transition cursor-pointer">
+                <svg class="w-4 h-4 text-indigo-600 shrink-0" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M12 2C12.3 7.4 16.6 11.7 22 12C16.6 12.3 12.3 16.6 12 22C11.7 16.6 7.4 12.3 2 12C7.4 11.7 11.7 7.4 12 2Z" />
+                </svg>
+                <span>Open Gemini ↗</span>
+              </a>
+            </div>
+
+            <!-- Friendly Student Workflow Note -->
+            <p class="mt-3 text-xs leading-relaxed text-slate-500 bg-slate-50 rounded-xl p-3 border border-slate-200/70">
+              <strong class="text-slate-700">How to launch:</strong> Click <strong class="text-slate-700">Copy Prompt</strong> first, then click <strong class="text-slate-700">Open Gemini ↗</strong> to launch Gemini in a new tab. Select <strong class="text-slate-700">Canvas</strong> in the tools menu and press <strong class="text-slate-700">Paste (Ctrl+V / Cmd+V)</strong>!
+            </p>
+          </div>
+        </div>
+
+        <!-- 3-Step Classroom Guide Card -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+              <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4.26 10.147a60.436 60.436 0 00-.491 6.347A48.627 48.627 0 0112 20.904a48.627 48.627 0 018.232-4.41 60.46 60.46 0 00-.491-6.347m-15.482 0a50.57 50.57 0 00-2.658-.813A59.905 59.905 0 0112 3.493a59.902 59.902 0 0110.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.697 50.697 0 0112 13.489a50.702 50.702 0 017.74-3.342" />
+              </svg>
+              3-Step Classroom Guide
+            </h3>
+            <span class="text-[11px] font-medium text-slate-400">How to run your prototype</span>
+          </div>
+
+          <ol class="space-y-3 text-xs sm:text-sm text-slate-600">
+            <li class="flex items-start gap-2.5">
+              <span class="w-5 h-5 rounded-full bg-indigo-50 text-indigo-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 border border-indigo-200">1</span>
+              <span>Click <strong class="text-slate-800">Copy Prompt</strong> above to copy your customized prompt to your clipboard.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="w-5 h-5 rounded-full bg-indigo-50 text-indigo-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 border border-indigo-200">2</span>
+              <span>Click <strong class="text-slate-800">Open Gemini ↗</strong> and select <span class="px-1.5 py-0.5 rounded bg-slate-100 font-semibold text-slate-800 border border-slate-200">Canvas</span> from the tools menu so it renders a live clickable phone screen.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="w-5 h-5 rounded-full bg-indigo-50 text-indigo-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 border border-indigo-200">3</span>
+              <span><strong class="text-slate-800">Paste (Ctrl+V / Cmd+V), hit Enter, and refine</strong> by chatting in plain English (e.g., <em>"Add a pricing screen"</em> or <em>"Make the buttons bigger"</em>).</span>
+            </li>
+          </ol>
+        </div>
+
+      </aside>
+    </div>
+  </main>
+
+  <!-- Hidden textarea fallback for reliable clipboard copy inside iframes -->
+  <textarea id="clipboardFallback" class="sr-only" aria-hidden="true"></textarea>
+
+  <script>
+    // Application State
+    const state = {
+      appName: '',
+      appDescription: '',
+      appInspiration: '',
+      brandVibe: '',
+      accentColor: '',
+      additionalContext: '',
+      isDetailed: false
+    };
+
+    // Sample Startup Presets for Students
+    const PRESETS = {
+      schedule: {
+        appName: 'Blue or Gold',
+        appDescription: 'This app helps high school students quickly check whether today is a Blue or Gold schedule day. It displays today’s date prominently, colors the main card blue or gold based on the day, and lets students tap forward or backward to view upcoming school days and bell times.',
+        appInspiration: 'Instagram',
+        brandVibe: 'clean & minimal',
+        accentColor: 'Royal Blue',
+        additionalContext: 'Non-attendance days and weekends should be colored grey and labeled "No School".'
+      },
+      coffee: {
+        appName: 'StudyBrew Campus',
+        appDescription: 'This app is for college students looking for quiet study spots and quick caffeine on campus. Students can check live open-table counts at campus cafes, reserve a seat with power outlets, and pre-order coffee for zero-wait pickup.',
+        appInspiration: 'Airbnb',
+        brandVibe: 'warm & eco-friendly',
+        accentColor: 'Amber Gold',
+        additionalContext: 'Include a pricing/membership tab featuring a $19/month StudyPass for unlimited drip coffee.'
+      },
+      pets: {
+        appName: 'PawPals Local',
+        appDescription: 'This app connects busy pet owners with trusted neighborhood dog walkers and weekend pet sitters. Users can browse local sitter profiles, compare hourly rates, and book an appointment with instant confirmation updates.',
+        appInspiration: 'Airbnb',
+        brandVibe: 'clean & minimal',
+        accentColor: 'Emerald Green',
+        additionalContext: 'Show verified customer reviews and star ratings on each sitter profile.'
+      }
+    };
+
+    // DOM Elements
+    const inputs = {
+      appName: document.getElementById('appName'),
+      appDescription: document.getElementById('appDescription'),
+      appInspiration: document.getElementById('appInspiration'),
+      brandVibe: document.getElementById('brandVibe'),
+      accentColor: document.getElementById('accentColor'),
+      additionalContext: document.getElementById('additionalContext')
+    };
+
+    const promptPreviewBox = document.getElementById('promptPreviewBox');
+    const completionStatus = document.getElementById('completionStatus');
+    const wordCount = document.getElementById('wordCount');
+    const openGeminiBtn = document.getElementById('openGeminiBtn');
+    const copyPromptBtn = document.getElementById('copyPromptBtn');
+    const copyBtnText = document.getElementById('copyBtnText');
+    const copyIcon = document.getElementById('copyIcon');
+    const actionToast = document.getElementById('actionToast');
+    const actionToastText = document.getElementById('actionToastText');
+    const modeConciseBtn = document.getElementById('modeConciseBtn');
+    const modeDetailedBtn = document.getElementById('modeDetailedBtn');
+    const presetMenuBtn = document.getElementById('presetMenuBtn');
+    const presetDropdown = document.getElementById('presetDropdown');
+    const clearFormBtn = document.getElementById('clearFormBtn');
+
+    // Escape HTML to prevent injection in preview rendering
+    function escapeHTML(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // Ensure a student's sentence ends cleanly with punctuation
+    function ensurePeriod(text) {
+      const trimmed = text.trim();
+      if (!trimmed) return '';
+      return /[.!?]$/.test(trimmed) ? trimmed : `${trimmed}.`;
+    }
+
+    // Helper to format either a filled value or a highlighted placeholder badge
+    function formatSegment(value, fallbackLabel, isHTML, addTrailingPeriod = false) {
+      let trimmed = (value || '').trim();
+      if (!trimmed) {
+        return isHTML
+          ? `<span class="placeholder-badge">[${escapeHTML(fallbackLabel)}]</span>`
+          : `[${fallbackLabel}]`;
+      }
+      if (addTrailingPeriod) {
+        trimmed = ensurePeriod(trimmed);
+      }
+      return isHTML
+        ? `<span class="filled-value">${escapeHTML(trimmed)}</span>`
+        : trimmed;
+    }
+
+    // Build either HTML (with badges) or Plain Text (for clipboard) without mid-sentence splicing
+    function generatePrompt(isHTML = false) {
+      const f = (val, label, addPeriod = false) => formatSegment(val, label, isHTML, addPeriod);
+
+      const name = f(state.appName, 'Business/App Name');
+      const description = f(state.appDescription, 'Describe what the app does and who it is for', true);
+      const inspiration = f(state.appInspiration, 'familiar app, e.g., Airbnb or Spotify');
+      const vibe = f(state.brandVibe, 'clean and minimal');
+      const color = f(state.accentColor, 'primary color');
+
+      const hasExtraContext = state.additionalContext.trim().length > 0;
+      const extraSentence = hasExtraContext
+        ? ` ${f(state.additionalContext, 'Additional details', true)}`
+        : '';
+
+      const opening = `Build a working, mobile-sized web app prototype for ${name}. Here is what the app does and who it is for: ${description}${extraSentence}`;
+
+      if (!state.isDetailed) {
+        const interactive = `Include intuitive navigation, realistic pre-loaded sample data, and interactive buttons so a user can click through and test the experience during a live demo.`;
+        const styling = `Style it like a modern smartphone app inspired by ${inspiration} with a ${vibe} aesthetic and ${color} accents, built in a single self-contained file ready to preview immediately.`;
+        return `${opening} ${interactive} ${styling}`;
+      }
+
+      // Pitch-Ready Mode (+Details): adds clear business presentation & live demo polish cleanly
+      const pitchPolish = `Include intuitive navigation, realistic pre-loaded sample data, working interactive buttons with instant visual feedback, and a clear business or pricing overview so it feels like a real product during a live class pitch.`;
+      const pitchStyling = `Style it like a modern smartphone app inspired by ${inspiration} with a ${vibe} aesthetic and ${color} accents, framed cleanly as a mobile screen in a single self-contained file ready to preview immediately.`;
+      return `${opening} ${pitchPolish} ${pitchStyling}`;
+    }
+
+    // Update UI whenever inputs or toggles change
+    function render() {
+      // Render HTML preview
+      promptPreviewBox.innerHTML = generatePrompt(true);
+
+      // Compute plain text for word count and completion check
+      const plainText = generatePrompt(false);
+
+      const words = plainText.trim().split(/\s+/).filter(Boolean).length;
+      wordCount.textContent = `${words} words`;
+// ... existing code ... -->
+    // Show toast banner
+    let toastTimeout;
+    function showToast(message) {
+      clearTimeout(toastTimeout);
+      actionToastText.textContent = message;
+      actionToast.classList.remove('hidden');
+      toastTimeout = setTimeout(() => {
+        actionToast.classList.add('hidden');
+      }, 8000);
+    }
+
+    // Primary Action: Copy Prompt button
+    let copyResetTimeout;
+    copyPromptBtn.addEventListener('click', () => {
+      const success = copyGeneratedPrompt();
+
+      if (success) {
+        clearTimeout(copyResetTimeout);
+        copyPromptBtn.classList.remove('bg-indigo-600', 'hover:bg-indigo-700', 'shadow-indigo-600/20');
+        copyPromptBtn.classList.add('bg-emerald-600', 'hover:bg-emerald-700', 'shadow-emerald-600/20');
+        copyBtnText.textContent = 'Copied! ✓';
+        copyIcon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />`;
+
+        showToast('Prompt copied! Now click "Open Gemini ↗", select Canvas, and press Paste (Ctrl+V / Cmd+V).');
+
+        copyResetTimeout = setTimeout(() => {
+          copyPromptBtn.classList.remove('bg-emerald-600', 'hover:bg-emerald-700', 'shadow-emerald-600/20');
+          copyPromptBtn.classList.add('bg-indigo-600', 'hover:bg-indigo-700', 'shadow-indigo-600/20');
+          copyBtnText.textContent = 'Copy Prompt';
+          copyIcon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184" />`;
+        }, 3000);
+      }
+    });
+
+    // Initial render
+    render();
+  </script>
+</body>
+</html>
